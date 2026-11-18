@@ -1,0 +1,35 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth %}
+<h1>Create your account</h1>
+<p class="lead">Pick your role. Shop Owners need the owner access code.</p>
+<form method="post" novalidate class="form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="row">
+    {% include "partials/_field.html" with field=form.first_name %}
+    {% include "partials/_field.html" with field=form.last_name %}
+  </div>
+  {% include "partials/_field.html" with field=form.username %}
+  {% include "partials/_field.html" with field=form.email %}
+  {% include "partials/_field.html" with field=form.role %}
+  <div id="owner-code-field" {% if form.role.value != 'owner' %}hidden{% endif %}>
+    {% include "partials/_field.html" with field=form.owner_code %}
+  </div>
+  {% include "partials/_field.html" with field=form.password1 %}
+  {% include "partials/_field.html" with field=form.password2 %}
+  <button type="submit" class="btn btn--primary btn--block">Create account</button>
+</form>
+<p class="switch">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var role = document.getElementById("id_role");
+    var box = document.getElementById("owner-code-field");
+    function sync() { box.hidden = role.value !== "owner"; }
+    role.addEventListener("change", sync);
+    sync();
+  })();
+</script>
+{% endblock %}

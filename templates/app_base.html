@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand brand--light"><span class="brand__mark"></span>PisoFix</div>
+    <ul class="side__nav">
+      <li><a href="{% url 'accounts:dashboard' %}" class="{% block nav_dashboard %}{% endblock %}">Dashboard</a></li>
+      <li><span class="side__soon">PCs</span></li>
+      <li><span class="side__soon">Problem reports</span></li>
+      <li><span class="side__soon">Maintenance</span></li>
+      <li><a href="{% url 'accounts:profile' %}" class="{% block nav_profile %}{% endblock %}">My profile</a></li>
+    </ul>
+    <div class="side__user">
+      <a href="{% url 'accounts:profile' %}" class="side__who">
+        {% if user.profile_photo %}<img src="{{ user.profile_photo.url }}" alt="" class="avatar">{% else %}<span class="avatar avatar--initials">{{ user.initials }}</span>{% endif %}
+        <span><strong>{{ user.display_name }}</strong><small>{{ user.get_role_display }}</small></span>
+      </a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="btn btn--ghost btn--block">Log out</button></form>
+    </div>
+  </nav>
+  <main class="main">
+    {% include "partials/_messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "auth_base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth %}
+<h1>Log in</h1>
+<p class="lead">Use the account you registered for your shop.</p>
+<form method="post" novalidate class="form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  {% include "partials/_field.html" with field=form.username %}
+  {% include "partials/_field.html" with field=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn--primary btn--block">Log in</button>
+</form>
+<p class="switch">New to PisoFix? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

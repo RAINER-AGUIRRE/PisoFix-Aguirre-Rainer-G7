@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}Owner dashboard{% endblock %}
+{% block nav_dashboard %}is-active{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Shop overview</h1>
+  <p class="lead">Good to see you, {{ user.first_name|default:user.username }}. Here is how your computers are doing.</p>
+</header>
+{% include "accounts/_status_tiles.html" %}
+<section class="panel">
+  <h2>Warnings</h2>
+  <p class="empty">No PCs are marked as needing attention. Once you add computers, warnings will show here.</p>
+</section>
+<section class="panel">
+  <h2>Your technicians</h2>
+  {% if technicians %}
+  <ul class="people">
+    {% for t in technicians %}
+    <li>
+      {% if t.profile_photo %}<img src="{{ t.profile_photo.url }}" alt="" class="avatar">{% else %}<span class="avatar avatar--initials">{{ t.initials }}</span>{% endif %}
+      <span><strong>{{ t.display_name }}</strong><small>{{ t.email }}{% if t.contact_number %}, {{ t.contact_number }}{% endif %}</small></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No technicians have registered yet. Share the registration page so your staff can sign up.</p>
+  {% endif %}
+</section>
+{% endblock %}

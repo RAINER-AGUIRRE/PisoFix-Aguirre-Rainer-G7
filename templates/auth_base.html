@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth">
+  <aside class="auth__floor" aria-hidden="true">
+    <div class="brand brand--light"><span class="brand__mark"></span>PisoFix</div>
+    <div class="floor">
+      {% for s in "wwwwawwrwwwwwawwwr" %}<span class="pc pc--{{ s }}"></span>{% endfor %}
+    </div>
+    <p class="auth__pitch">Every PC in your shop, and what it needs, in one place.</p>
+  </aside>
+  <main class="auth__panel">
+    <div class="brand brand--mobile"><span class="brand__mark"></span>PisoFix</div>
+    {% include "partials/_messages.html" %}
+    {% block auth %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

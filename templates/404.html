@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block body %}
+<main class="notice">
+  <h1>We can't find that page</h1>
+  <p class="lead">The link may be old, or the record was deleted.</p>
+  <a class="btn btn--primary" href="{% url 'accounts:home' %}">Go to PisoFix</a>
+</main>
+{% endblock %}

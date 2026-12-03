@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
+    "pcs",
 ]
 
 MIDDLEWARE = [
@@ -65,13 +66,11 @@ TEMPLATES = [
 WSGI_APPLICATION = "pisofix.wsgi.application"
 
 # PostgreSQL only (local Postgres or Supabase). There is no SQLite fallback.
-# Local development database (SQLite)
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.parse(env("DATABASE_URL", required=True), conn_max_age=600)
 }
+if not DATABASES["default"]["ENGINE"].endswith("postgresql"):
+    raise ImproperlyConfigured("DATABASE_URL must point to a PostgreSQL or Supabase database.")
 
 AUTH_USER_MODEL = "accounts.User"
 

@@ -1,6 +1,6 @@
 <section class="tiles" aria-label="PC status summary">
-  <div class="tile"><span class="tile__num">0</span><span class="tile__label">Total PCs</span></div>
-  <div class="tile tile--working"><span class="tile__num">0</span><span class="tile__label">Working</span></div>
-  <div class="tile tile--attention"><span class="tile__num">0</span><span class="tile__label">Needs attention</span></div>
-  <div class="tile tile--repair"><span class="tile__num">0</span><span class="tile__label">Under repair</span></div>
+  <a class="tile" href="{% url 'pcs:list' %}"><span class="tile__num">{{ counts.total }}</span><span class="tile__label">Total PCs</span></a>
+  <a class="tile tile--working" href="{% url 'pcs:list' %}?status=working"><span class="tile__num">{{ counts.working }}</span><span class="tile__label">Working</span></a>
+  <a class="tile tile--attention" href="{% url 'pcs:list' %}?status=attention"><span class="tile__num">{{ counts.attention }}</span><span class="tile__label">Needs attention</span></a>
+  <a class="tile tile--repair" href="{% url 'pcs:list' %}?status=repair"><span class="tile__num">{{ counts.repair }}</span><span class="tile__label">Under repair</span></a>
 </section>

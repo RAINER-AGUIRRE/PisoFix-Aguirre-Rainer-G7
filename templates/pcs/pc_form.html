@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit {{ pc.name }}{% else %}Add a PC{% endif %}{% endblock %}
+{% block nav_pcs %}is-active{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>{% if mode == 'edit' %}Edit {{ pc.name }}{% else %}Add a PC{% endif %}</h1>
+  <p class="lead">{% if mode == 'edit' %}Update the specs or change the status.{% else %}New PCs start as Working. Report a problem later to flag one.{% endif %}</p>
+</header>
+<section class="panel panel--form">
+  <form method="post" novalidate class="form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% include "partials/_field.html" with field=form.name %}
+    {% include "partials/_field.html" with field=form.processor %}
+    <div class="row">
+      {% include "partials/_field.html" with field=form.ram_gb %}
+      {% include "partials/_field.html" with field=form.storage %}
+    </div>
+    <div class="row">
+      {% include "partials/_field.html" with field=form.gpu %}
+      {% include "partials/_field.html" with field=form.operating_system %}
+    </div>
+    {% include "partials/_field.html" with field=form.purchase_date %}
+    {% if form.status %}{% include "partials/_field.html" with field=form.status %}{% endif %}
+    {% include "partials/_field.html" with field=form.notes %}
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">{% if mode == 'edit' %}Save changes{% else %}Add PC{% endif %}</button>
+      <a href="{% if mode == 'edit' %}{{ pc.get_absolute_url }}{% else %}{% url 'pcs:list' %}{% endif %}" class="btn btn--ghost-dark">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

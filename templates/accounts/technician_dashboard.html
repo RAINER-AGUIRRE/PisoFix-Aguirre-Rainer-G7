@@ -7,13 +7,12 @@
   <p class="lead">Hi {{ user.first_name|default:user.username }}. Check which computers need your hands today.</p>
 </header>
 {% include "accounts/_status_tiles.html" %}
-<section class="panel">
-  <h2>Needs your attention</h2>
-  <p class="empty">Nothing is waiting for you. PCs marked as needing attention or repair will be listed here.</p>
-</section>
+{% include "accounts/_warnings.html" %}
 <section class="panel">
   <h2>Quick actions</h2>
   <div class="actions">
+    <a class="btn btn--primary" href="{% url 'pcs:create' %}">Add a PC</a>
+    <a class="btn btn--ghost-dark" href="{% url 'pcs:list' %}">View all PCs</a>
     <span class="btn btn--disabled" aria-disabled="true">Report a problem <small>soon</small></span>
     <span class="btn btn--disabled" aria-disabled="true">Log maintenance <small>soon</small></span>
     <a class="btn btn--ghost" href="{% url 'accounts:profile_edit' %}">Update my profile</a>

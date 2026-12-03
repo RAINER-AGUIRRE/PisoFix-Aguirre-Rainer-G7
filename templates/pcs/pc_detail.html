@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}{{ pc.name }}{% endblock %}
+{% block nav_pcs %}is-active{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div>
+    <h1>{{ pc.name }} {% include "partials/_status_badge.html" %}</h1>
+    <p class="lead">Added {{ pc.created_at|date:"F j, Y" }}{% if pc.created_by %} by {{ pc.created_by.display_name }}{% endif %}.</p>
+  </div>
+  <div class="actions">
+    {% if can_edit %}<a href="{% url 'pcs:edit' pc.pk %}" class="btn btn--primary">Edit PC</a>{% endif %}
+    {% if can_delete %}<a href="{% url 'pcs:delete' pc.pk %}" class="btn btn--danger">Delete</a>{% endif %}
+  </div>
+</header>
+
+{% if pc.needs_warning %}
+<div class="callout callout--{{ pc.status }}" role="status">
+  {% if pc.status == 'repair' %}This PC is under repair and shouldn't be used by customers.{% else %}This PC needs attention.{% endif %}
+</div>
+{% endif %}
+
+<section class="panel">
+  <h2>Specifications</h2>
+  <dl class="details details--grid">
+    <div><dt>Processor</dt><dd>{{ pc.processor }}</dd></div>
+    <div><dt>RAM</dt><dd>{{ pc.ram_gb }} GB</dd></div>
+    <div><dt>Storage</dt><dd>{{ pc.storage }}</dd></div>
+    <div><dt>Graphics card</dt><dd>{{ pc.gpu|default:"Not recorded" }}</dd></div>
+    <div><dt>Operating system</dt><dd>{{ pc.operating_system|default:"Not recorded" }}</dd></div>
+    <div><dt>Purchased</dt><dd>{% if pc.purchase_date %}{{ pc.purchase_date|date:"F j, Y" }}{% else %}Not recorded{% endif %}</dd></div>
+  </dl>
+  {% if pc.notes %}<h3>Notes</h3><p>{{ pc.notes|linebreaksbr }}</p>{% endif %}
+</section>
+{% block history %}{% endblock %}
+{% endblock %}

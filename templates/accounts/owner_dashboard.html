@@ -6,11 +6,9 @@
   <h1>Shop overview</h1>
   <p class="lead">Good to see you, {{ user.first_name|default:user.username }}. Here is how your computers are doing.</p>
 </header>
+<p class="actions actions--top"><a class="btn btn--primary" href="{% url 'pcs:create' %}">Add a PC</a><a class="btn btn--ghost-dark" href="{% url 'pcs:list' %}">View all PCs</a></p>
 {% include "accounts/_status_tiles.html" %}
-<section class="panel">
-  <h2>Warnings</h2>
-  <p class="empty">No PCs are marked as needing attention. Once you add computers, warnings will show here.</p>
-</section>
+{% include "accounts/_warnings.html" %}
 <section class="panel">
   <h2>Your technicians</h2>
   {% if technicians %}

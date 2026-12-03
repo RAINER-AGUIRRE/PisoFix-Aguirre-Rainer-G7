@@ -5,6 +5,8 @@ from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
+from pcs.services import status_counts, warning_pcs
+
 from .decorators import role_required
 from .forms import LoginForm, ProfileForm, RegistrationForm
 
@@ -66,12 +68,20 @@ def dashboard_redirect(request):
 @role_required(User.Role.OWNER)
 def owner_dashboard(request):
     technicians = User.objects.filter(role=User.Role.TECHNICIAN, is_active=True).order_by("first_name", "username")
-    return render(request, "accounts/owner_dashboard.html", {"technicians": technicians})
+    return render(
+        request,
+        "accounts/owner_dashboard.html",
+        {"technicians": technicians, "counts": status_counts(), "warnings": warning_pcs()},
+    )
 
 
 @role_required(User.Role.TECHNICIAN)
 def technician_dashboard(request):
-    return render(request, "accounts/technician_dashboard.html")
+    return render(
+        request,
+        "accounts/technician_dashboard.html",
+        {"counts": status_counts(), "warnings": warning_pcs()},
+    )
 
 
 @login_required

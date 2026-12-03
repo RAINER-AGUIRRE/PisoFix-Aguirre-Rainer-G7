@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% block title %}PCs{% endblock %}
+{% block nav_pcs %}is-active{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div>
+    <h1>PCs</h1>
+    <p class="lead">Every computer in the shop and its current status.</p>
+  </div>
+  <a href="{% url 'pcs:create' %}" class="btn btn--primary">Add a PC</a>
+</header>
+
+<form method="get" class="filters" role="search">
+  <div class="field"><label for="q">Search</label><input id="q" name="q" value="{{ q }}" placeholder="Name, processor or OS"></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn--primary">Filter</button>
+  {% if q or status %}<a href="{% url 'pcs:list' %}" class="btn btn--ghost-dark">Clear</a>{% endif %}
+</form>
+
+<section class="panel panel--table">
+  {% if page %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">PC</th><th scope="col">Specs</th><th scope="col">Status</th><th scope="col">Added by</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for pc in page %}
+      <tr>
+        <th scope="row"><a href="{{ pc.get_absolute_url }}">{{ pc.name }}</a></th>
+        <td>{{ pc.processor }}, {{ pc.ram_gb }} GB RAM, {{ pc.storage }}</td>
+        <td>{% include "partials/_status_badge.html" %}</td>
+        <td>{{ pc.created_by.display_name|default:"Removed user" }}</td>
+        <td class="table__actions">
+          <a href="{{ pc.get_absolute_url }}">View</a>
+          {% if pc.editable %}<a href="{% url 'pcs:edit' pc.pk %}">Edit</a>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+  {% else %}
+  <p class="empty">{% if q or status %}No PCs match this search. Clear the filters to see everything.{% else %}No PCs yet. Use Add a PC to record your first computer.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

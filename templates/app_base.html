@@ -5,7 +5,7 @@
     <div class="brand brand--light"><span class="brand__mark"></span>PisoFix</div>
     <ul class="side__nav">
       <li><a href="{% url 'accounts:dashboard' %}" class="{% block nav_dashboard %}{% endblock %}">Dashboard</a></li>
-      <li><span class="side__soon">PCs</span></li>
+      <li><a href="{% url 'pcs:list' %}" class="{% block nav_pcs %}{% endblock %}">PCs</a></li>
       <li><span class="side__soon">Problem reports</span></li>
       <li><span class="side__soon">Maintenance</span></li>
       <li><a href="{% url 'accounts:profile' %}" class="{% block nav_profile %}{% endblock %}">My profile</a></li>

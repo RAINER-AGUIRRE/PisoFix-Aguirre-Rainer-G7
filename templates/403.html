@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block body %}
+<main class="notice">
+  <h1>You can't do that</h1>
+  <p class="lead">Your role doesn't allow this action. Technicians can edit only the records they created. Ask the shop owner if something needs to change.</p>
+  <a class="btn btn--primary" href="{% url 'accounts:dashboard' %}">Back to dashboard</a>
+</main>
+{% endblock %}

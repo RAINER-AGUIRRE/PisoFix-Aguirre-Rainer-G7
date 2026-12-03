@@ -1,0 +1,16 @@
+<section class="panel">
+  <h2>Warnings</h2>
+  {% if warnings %}
+  <ul class="warnings">
+    {% for pc in warnings %}
+    <li class="warning warning--{{ pc.status }}">
+      <a href="{{ pc.get_absolute_url }}"><strong>{{ pc.name }}</strong></a>
+      {% include "partials/_status_badge.html" with pc=pc %}
+      <span class="warning__what">{{ pc.processor }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{% if counts.total %}{% if counts.total == 1 %}Your only PC is working.{% else %}All {{ counts.total }} PCs are working.{% endif %}{% else %}No PCs yet. Add your first computer to start tracking it.{% endif %}</p>
+  {% endif %}
+</section>

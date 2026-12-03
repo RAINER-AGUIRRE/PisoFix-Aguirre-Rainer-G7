@@ -19,7 +19,7 @@ class User(AbstractUser):
     email = models.EmailField("email address", unique=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.TECHNICIAN)
     contact_number = models.CharField(max_length=20, blank=True, validators=[phone_validator])
-    profile_photo = models.FileField(upload_to="profile_photos/", blank=True)
+    profile_photo = models.ImageField(upload_to="profile_photos/", blank=True)
 
     def save(self, *args, **kwargs):
         # Accounts made with `createsuperuser` should land on the owner dashboard.

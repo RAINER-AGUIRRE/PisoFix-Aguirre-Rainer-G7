@@ -3,8 +3,8 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.test import TestCase
-from django.urls import reverse
+from django.test import Client, TestCase, override_settings
+from django.urls import path, reverse
 from django.utils import timezone
 
 from .models import PC
@@ -610,4 +610,56 @@ class DashboardTests(PCTestBase):
         self.assertContains(
             response,
             "Your only PC is working.",
+        )
+
+
+# Test-only URL for testing the custom 500 error page.
+def trigger_test_server_error(request):
+    raise RuntimeError("Private internal test exception")
+
+
+urlpatterns = [
+    path("__test-server-error__/", trigger_test_server_error),
+]
+
+
+class ErrorPageTests(TestCase):
+
+    @override_settings(DEBUG=False)
+    def test_custom_404_page_is_rendered(self):
+        response = self.client.get(
+            "/page-that-does-not-exist/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.assertContains(
+            response,
+            "We can't find that page",
+            status_code=404,
+        )
+
+    @override_settings(
+        DEBUG=False,
+        ROOT_URLCONF="pcs.tests",
+    )
+    def test_custom_500_page_does_not_expose_internal_error(self):
+        client = Client(raise_request_exception=False)
+
+        response = client.get(
+            "/__test-server-error__/"
+        )
+
+        self.assertEqual(response.status_code, 500)
+
+        self.assertContains(
+            response,
+            "Something went wrong",
+            status_code=500,
+        )
+
+        self.assertNotContains(
+            response,
+            "Private internal test exception",
+            status_code=500,
         )

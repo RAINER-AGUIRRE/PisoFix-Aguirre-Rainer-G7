@@ -663,3 +663,122 @@ class ErrorPageTests(TestCase):
             "Private internal test exception",
             status_code=500,
         )
+
+
+class HttpMethodAndCSRFTests(PCTestBase):
+
+    def test_unsupported_methods_cannot_mutate_pc_records(self):
+        self.client.force_login(self.tech)
+
+        # PUT must not create a PC.
+        create_response = self.client.put(
+            reverse("pcs:create"),
+            data=pc_data(name="INVALID-METHOD"),
+        )
+
+        self.assertEqual(create_response.status_code, 405)
+
+        self.assertFalse(
+            PC.objects.filter(name="INVALID-METHOD").exists()
+        )
+
+        # PUT must not update an existing PC.
+        pc = make_pc(self.tech, name="METHOD-TEST")
+
+        edit_response = self.client.put(
+            reverse("pcs:edit", args=[pc.pk]),
+            data=pc_data(ram_gb=64),
+        )
+
+        self.assertEqual(edit_response.status_code, 405)
+
+        pc.refresh_from_db()
+        self.assertEqual(pc.ram_gb, 16)
+
+        # DELETE method must not delete the PC.
+        delete_response = self.client.delete(
+            reverse("pcs:delete", args=[pc.pk])
+        )
+
+        self.assertEqual(delete_response.status_code, 405)
+
+        self.assertTrue(
+            PC.objects.filter(pk=pc.pk).exists()
+        )
+
+    def test_create_requires_csrf_token(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.tech)
+
+        response = client.post(
+            reverse("pcs:create"),
+            pc_data(name="CSRF-CREATE"),
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertFalse(
+            PC.objects.filter(name="CSRF-CREATE").exists()
+        )
+
+    def test_edit_requires_csrf_token(self):
+        pc = make_pc(self.tech, name="CSRF-EDIT")
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.tech)
+
+        response = client.post(
+            reverse("pcs:edit", args=[pc.pk]),
+            pc_data(ram_gb=64),
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        pc.refresh_from_db()
+        self.assertEqual(pc.ram_gb, 16)
+
+    def test_delete_requires_csrf_token(self):
+        pc = make_pc(self.tech, name="CSRF-DELETE")
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.owner)
+
+        response = client.post(
+            reverse("pcs:delete", args=[pc.pk])
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertTrue(
+            PC.objects.filter(pk=pc.pk).exists()
+        )
+
+    def test_valid_csrf_token_allows_pc_creation(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.tech)
+
+        # Load the form to receive its CSRF cookie.
+        get_response = client.get(
+            reverse("pcs:create")
+        )
+
+        self.assertEqual(get_response.status_code, 200)
+        self.assertIn("csrftoken", client.cookies)
+
+        csrf_token = client.cookies["csrftoken"].value
+
+        response = client.post(
+            reverse("pcs:create"),
+            pc_data(name="CSRF-VALID"),
+            HTTP_X_CSRFTOKEN=csrf_token,
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTrue(
+            PC.objects.filter(
+                name="CSRF-VALID",
+                created_by=self.tech,
+            ).exists()
+        )

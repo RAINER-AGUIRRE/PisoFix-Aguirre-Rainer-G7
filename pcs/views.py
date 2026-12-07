@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import PCForm
 from .models import PC
@@ -24,6 +25,7 @@ def visible_pcs_for(user):
 
 
 @login_required
+@require_GET
 def pc_list(request):
     pcs = visible_pcs_for(request.user)
 
@@ -62,6 +64,7 @@ def pc_list(request):
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def pc_create(request):
     form = PCForm(
         request.POST if request.method == "POST" else None
@@ -84,11 +87,15 @@ def pc_create(request):
     return render(
         request,
         "pcs/pc_form.html",
-        {"form": form, "mode": "create"},
+        {
+            "form": form,
+            "mode": "create",
+        },
     )
 
 
 @login_required
+@require_GET
 def pc_detail(request, pk):
     pc = get_object_or_404(
         visible_pcs_for(request.user),
@@ -107,6 +114,7 @@ def pc_detail(request, pk):
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def pc_edit(request, pk):
     pc = get_object_or_404(
         visible_pcs_for(request.user),
@@ -148,6 +156,7 @@ def pc_edit(request, pk):
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def pc_delete(request, pk):
     pc = get_object_or_404(
         visible_pcs_for(request.user),
@@ -167,5 +176,7 @@ def pc_delete(request, pk):
     return render(
         request,
         "pcs/pc_confirm_delete.html",
-        {"pc": pc},
+        {
+            "pc": pc,
+        },
     )

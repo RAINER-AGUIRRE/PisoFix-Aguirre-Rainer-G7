@@ -221,8 +221,8 @@ Render then starts the application with Gunicorn using `pisofix.wsgi:application
 
 | Role | Username | Test password |
 |---|---|---|
-| Shop Owner | pd4_owner_demo | YOUR_OWNER_TEST_PASSWORD |
-| Technician | pd4_technician_demo | YOUR_TECHNICIAN_TEST_PASSWORD |
+| Shop Owner | pd4_owner_demo | Harbor!Cedar29-Owner |
+| Technician | pd4_technician_demo | Orbit!Falcon73-Tech |
 
 If the current accounts are personal accounts, create dedicated evaluation accounts with test data and test-only passwords. After grading, change or disable the published test accounts/passwords as appropriate.
 
